@@ -8,29 +8,20 @@ from sqlalchemy.orm import Session
 from confluent_kafka import Producer, Consumer
 from confluent_kafka.admin import AdminClient, NewTopic
 
-from testcontainers.community.postgres import PostgresContainer
-from testcontainers.community.kafka import KafkaContainer
-
 from app.models import Base, Order
 from app.orders import create_order
 from app.notifications import process_notification
-from tests.factories import OrderFactory
+from tests.factories import OrderFactory, kafka_container, postgres_container
 
 
 def test_order_to_kafka(caplog):
     caplog.set_level(logging.INFO, logger="app.notifications")
 
-    with PostgresContainer("postgres:16-alpine", driver="psycopg") as postgres:
-
-        kafka = KafkaContainer(
-            "confluentinc/cp-kafka:7.6.0"
-        ).with_kraft()
-
+    with postgres_container() as postgres, kafka_container() as kafka:
         engine = None
 
         try:
-            # 1. Запускаем Kafka
-            kafka.start(timeout=180)
+            # 1. Получаем адрес запущенного брокера
             address = kafka.get_bootstrap_server()
 
             # 2. Создаём топик
@@ -76,6 +67,9 @@ def test_order_to_kafka(caplog):
 
             # 5. Создаём новый заказ через фабрику
             order = OrderFactory.build()
+            expected_item_name = order.item_name
+            expected_quantity = order.quantity
+            assert order.id is None
 
             producer = Producer({
                 "bootstrap.servers": address,
@@ -85,19 +79,17 @@ def test_order_to_kafka(caplog):
             # 6. Вызываем сервис orders
             with Session(engine) as session:
                 result = create_order(order, session, producer)
-
                 order_id = result.id
-                item_name = result.item_name
-                quantity = result.quantity
+
+            assert isinstance(order_id, int)
 
             # 7. Проверяем запись заказа в PostgreSQL
             with Session(engine) as session:
                 saved = session.get(Order, order_id)
 
                 assert saved is not None
-                assert saved.id == order_id
-                assert saved.item_name == item_name
-                assert saved.quantity == quantity
+                assert saved.item_name == expected_item_name
+                assert saved.quantity == expected_quantity
 
                 total_count = session.scalar(
                     select(func.count()).select_from(Order)
@@ -127,11 +119,14 @@ def test_order_to_kafka(caplog):
 
                 # 10. Проверяем полученное событие
                 assert event["id"] == order_id
-                assert event["item_name"] == item_name
+                assert event["item_name"] == expected_item_name
 
                 # 11. Проверяем логирование
-                assert f"id={order_id}" in caplog.text
-                assert f"товар={item_name}" in caplog.text
+                assert (
+                    "app.notifications",
+                    logging.INFO,
+                    f"Получен новый заказ: id={order_id}, товар={expected_item_name}",
+                ) in caplog.record_tuples
 
                 print("Сервис notifications получил:", event)
                 print("Логирование проверено")
@@ -142,5 +137,3 @@ def test_order_to_kafka(caplog):
         finally:
             if engine is not None:
                 engine.dispose()
-
-            kafka.stop()
