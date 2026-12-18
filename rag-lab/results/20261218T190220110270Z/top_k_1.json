@@ -1,0 +1,301 @@
+{
+  "created_at": "2026-12-18T19:03:24.561518+00:00",
+  "top_k": 1,
+  "model": "GigaChat",
+  "temperature": 0.1,
+  "summary": {
+    "context_recall": {
+      "mean": 0.95,
+      "count": 10
+    },
+    "faithfulness": {
+      "mean": 0.7490476190476191,
+      "count": 10
+    },
+    "judge": {
+      "mean": 1.5,
+      "count": 10
+    }
+  },
+  "results": [
+    {
+      "id": "I1",
+      "lab": "integration",
+      "question": "Куда сервис orders публикует JSON-событие и какие поля включает?",
+      "reference": "В топик Kafka orders.created. JSON содержит id и item_name.",
+      "expected_fragments": [
+        "i-storage"
+      ],
+      "fragments": [
+        {
+          "id": "i-storage",
+          "lab": "integration",
+          "title": "Сохранение и публикация заказа",
+          "source": "https://github.com/Kuzina-Varya/test/blob/df1ee07/app/orders.py#L9-L34",
+          "text": "Сервис orders добавляет заказ в SQLAlchemy Session, фиксирует транзакцию PostgreSQL и обновляет объект. Затем он публикует событие в топик Kafka orders.created. JSON-событие содержит id заказа и item_name. Если flush или callback обнаруживает ошибку доставки, сервис выбрасывает RuntimeError.",
+          "score": 8.317297426999117
+        }
+      ],
+      "answer": "Сервис orders публикует JSON-событие в топик Kafka с именем \"orders.created\". Событие включает следующие поля:\n\n- id заказа\n- item_name\n\nПодробности о других полях отсутствуют в предоставленных материалах [i-storage].",
+      "errors": {},
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "judge": {
+        "score": 2,
+        "explanation": "Ответ полностью соответствует информации из эталона"
+      }
+    },
+    {
+      "id": "I2",
+      "lab": "integration",
+      "question": "Какой режим Docker Desktop нужен для интеграционных тестов заказов на Windows и кто удаляет контейнеры?",
+      "reference": "Нужен режим Linux-контейнеров. Контейнеры PostgreSQL и Kafka удаляет Testcontainers.",
+      "expected_fragments": [
+        "i-containers"
+      ],
+      "fragments": [
+        {
+          "id": "i-containers",
+          "lab": "integration",
+          "title": "Тестовые контейнеры",
+          "source": "https://github.com/Kuzina-Varya/test/blob/b9fe12b/README.md#L5-L21",
+          "text": "Интеграционные тесты заказов запускаются командой python -m pytest -q. На Windows нужен запущенный Docker Desktop в режиме Linux-контейнеров. Testcontainers запускает и удаляет контейнеры PostgreSQL и Kafka, при первом запуске Docker скачивает образы.",
+          "score": 15.563175447455372
+        }
+      ],
+      "answer": "На Windows для запуска интеграционных тестов заказов необходим режим Docker Desktop с поддержкой Linux-контейнеров [i-containers]. Тесты выполняются командой python -m pytest -q. Контейнеры PostgreSQL и Kafka создаются и удаляются тестами с использованием библиотеки testcontainers [i-containers]. После первого запуска Docker загружает необходимые образы. Конкретный пользователь или процесс, который удаляет контейнеры после завершения тестов, в предоставленных материалах не указан.",
+      "errors": {},
+      "context_recall": 1.0,
+      "faithfulness": 0.8,
+      "judge": {
+        "score": 2,
+        "explanation": "Ответ полностью соответствует эталону по описанию режима Docker и удаления контейнеров."
+      }
+    },
+    {
+      "id": "I3",
+      "lab": "integration",
+      "question": "Что orders делает с транзакцией PostgreSQL перед публикацией в Kafka и что notifications записывает в лог после чтения?",
+      "reference": "orders фиксирует транзакцию PostgreSQL до публикации. notifications пишет сообщение уровня INFO с идентификатором заказа и названием товара.",
+      "expected_fragments": [
+        "i-storage",
+        "i-consumer"
+      ],
+      "fragments": [
+        {
+          "id": "i-storage",
+          "lab": "integration",
+          "title": "Сохранение и публикация заказа",
+          "source": "https://github.com/Kuzina-Varya/test/blob/df1ee07/app/orders.py#L9-L34",
+          "text": "Сервис orders добавляет заказ в SQLAlchemy Session, фиксирует транзакцию PostgreSQL и обновляет объект. Затем он публикует событие в топик Kafka orders.created. JSON-событие содержит id заказа и item_name. Если flush или callback обнаруживает ошибку доставки, сервис выбрасывает RuntimeError.",
+          "score": 5.763006719704989
+        }
+      ],
+      "answer": "Orders фиксирует транзакцию PostgreSQL перед публикацией события о созданном заказе в топик Kafka [i-storage]. \n\nВ материалах недостаточно информации о том, что именно notifications записывает в лог после чтения.",
+      "errors": {},
+      "context_recall": 1.0,
+      "faithfulness": 0.3333333333333333,
+      "judge": {
+        "score": 1,
+        "explanation": "Ответ неполный, так как не указан тип записи в логе для notifications."
+      }
+    },
+    {
+      "id": "L1",
+      "lab": "load",
+      "question": "Как в Locust задаются число пользователей, скорость набора и длительность?",
+      "reference": "20 пользователей, 2 пользователя в секунду и 60 секунд, включая набор.",
+      "expected_fragments": [
+        "l-locust"
+      ],
+      "fragments": [
+        {
+          "id": "l-locust",
+          "lab": "load",
+          "title": "Профиль Locust",
+          "source": "https://github.com/Kuzina-Varya/test/blob/7fa3274/load_lab/README.md#locust",
+          "text": "В Locust задают 20 пользователей, скорость набора 2 пользователя в секунду и длительность 60 секунд, включая набор. Веса задач 1:5:3 соответствуют публикации с последующим чтением по ID, чтению списка и чтению первого поста.",
+          "score": 10.192786283885106
+        }
+      ],
+      "answer": "В Locust число пользователей задается как количество виртуальных пользователей (VU), которые одновременно выполняют задачи. В приведенном примере задано 20 пользователей.\n\nСкорость набора определяется параметром `rate`, который задает количество новых VU, создаваемых каждую секунду. В данном случае указано 2 пользователя в секунду.\n\nДлительность теста задается параметром `duration`. В представленном примере указана длительность 60 секунд.\n\n[«l-locust»]",
+      "errors": {},
+      "context_recall": 1.0,
+      "faithfulness": 0.8571428571428571,
+      "judge": {
+        "score": 2,
+        "explanation": "Ответ содержит основные параметры настройки Locust, однако не полностью соответствует точному формату задания параметров."
+      }
+    },
+    {
+      "id": "L2",
+      "lab": "load",
+      "question": "Как меняется число виртуальных пользователей в профиле k6?",
+      "reference": "С 0 до 50 за минуту, затем 50 в течение минуты, затем спад до 0 за 30 секунд.",
+      "expected_fragments": [
+        "l-k6"
+      ],
+      "fragments": [
+        {
+          "id": "l-k6",
+          "lab": "load",
+          "title": "Профиль k6",
+          "source": "https://github.com/Kuzina-Varya/test/blob/7fa3274/load_lab/stress.js",
+          "text": "В k6 сценарий нагрузочного теста растёт с нуля до 50 виртуальных пользователей за минуту, держит 50 минуту и спускается до нуля за 30 секунд. В каждой итерации GET /posts выбирается с вероятностью 90%, POST /posts — 10%. Пороги p95: GET ниже 500 мс, POST ниже 2000 мс. Доля успешных проверок должна быть выше 99%.",
+          "score": 4.315492129487096
+        }
+      ],
+      "answer": "Число виртуальных пользователей в профиле k6 растет с нуля до 50 за минуту, затем удерживается на уровне 50 минут и снижается до нуля за 30 секунд.\n\n[ID: l-k6]",
+      "errors": {},
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "judge": {
+        "score": 2,
+        "explanation": "Ответ полностью соответствует описанию изменения числа виртуальных пользователей."
+      }
+    },
+    {
+      "id": "L3",
+      "lab": "load",
+      "question": "Какой p95 для GET /posts и POST /posts получился с Waitress и уложились ли оба времени в пороги k6?",
+      "reference": "GET — 204,44 мс при пороге ниже 500 мс. POST — 1,50 с при пороге ниже 2 с. Оба прошли пороги.",
+      "expected_fragments": [
+        "l-results",
+        "l-k6"
+      ],
+      "fragments": [
+        {
+          "id": "l-k6",
+          "lab": "load",
+          "title": "Профиль k6",
+          "source": "https://github.com/Kuzina-Varya/test/blob/7fa3274/load_lab/stress.js",
+          "text": "В k6 сценарий нагрузочного теста растёт с нуля до 50 виртуальных пользователей за минуту, держит 50 минуту и спускается до нуля за 30 секунд. В каждой итерации GET /posts выбирается с вероятностью 90%, POST /posts — 10%. Пороги p95: GET ниже 500 мс, POST ниже 2000 мс. Доля успешных проверок должна быть выше 99%.",
+          "score": 9.858395828664559
+        }
+      ],
+      "answer": "В материалах недостаточно информации для ответа. Не указаны результаты тестов p95 для GET /posts и POST /posts с использованием Waitress. Также отсутствуют данные о том, укладываются ли полученные значения в установленные пороги k6.",
+      "errors": {},
+      "context_recall": 1.0,
+      "faithfulness": 0.6666666666666666,
+      "judge": {
+        "score": 0,
+        "explanation": "Ответ не содержит необходимой информации и не соответствует вопросу."
+      }
+    },
+    {
+      "id": "U1",
+      "lab": "shortener",
+      "question": "Какое поле JSON принимает POST /api/links и что возвращает при успехе?",
+      "reference": "Принимает long_url и возвращает HTTP 201 с полем short_url.",
+      "expected_fragments": [
+        "u-create"
+      ],
+      "fragments": [
+        {
+          "id": "u-create",
+          "lab": "shortener",
+          "title": "Создание короткой ссылки",
+          "source": "https://github.com/Kuzina-Varya/test/blob/ef6257d/url-shortener/backend/main.py#L35-L52",
+          "text": "FastAPI принимает POST /api/links с JSON-полем long_url. Он валидирует абсолютный HTTP(S) URL и при успехе возвращает 201 с полем short_url. Короткая ссылка содержит восьмисимвольный код. Для некорректного URL ответ 422.",
+          "score": 10.988510816660675
+        }
+      ],
+      "answer": "FastAPI принимает POST /api/links с JSON-полем **long_url**, которое должно быть абсолютным HTTP(S) URL. При успешном создании короткой ссылки сервер возвращает статус **201 Created** и включает в ответ поле **short_url**. Короткая ссылка состоит из восьмисимвольного кода.\n\nЕсли введенный URL некорректен, возвращается ошибка с кодом **422 Unprocessable Entity** [u-create].",
+      "errors": {},
+      "context_recall": 0.5,
+      "faithfulness": 1.0,
+      "judge": {
+        "score": 2,
+        "explanation": "Ответ полностью соответствует эталону по содержанию и структуре."
+      },
+      "retries": {
+        "judge": {
+          "attempts": 1,
+          "initial_error": "ConnectError: [Errno 11001] getaddrinfo failed"
+        }
+      }
+    },
+    {
+      "id": "U2",
+      "lab": "shortener",
+      "question": "Какие HTTP-коды возвращает GET /s/{short_code} для известного и неизвестного кода?",
+      "reference": "HTTP 307 для известного кода, с исходным URL в Location, и HTTP 404 для неизвестного кода.",
+      "expected_fragments": [
+        "u-redirect"
+      ],
+      "fragments": [
+        {
+          "id": "u-redirect",
+          "lab": "shortener",
+          "title": "Переход по короткой ссылке",
+          "source": "https://github.com/Kuzina-Varya/test/blob/ef6257d/url-shortener/backend/main.py#L54-L60",
+          "text": "Запрос GET /s/{short_code} ищет исходный URL по коду. Для известного кода возвращается перенаправление HTTP 307 с исходным адресом в заголовке Location. Неизвестный код даёт HTTP 404.",
+          "score": 10.942078598764427
+        }
+      ],
+      "answer": "Для известного короткого кода при запросе GET /s/{short_code} сервер возвращает перенаправление (HTTP 307) с исходным адресом в заголовке Location [u-redirect]. \n\nЕсли короткий код неизвестен, то возвращается ошибка 404 [u-redirect].",
+      "errors": {},
+      "context_recall": 1.0,
+      "faithfulness": 0.6666666666666666,
+      "judge": {
+        "score": 2,
+        "explanation": "Ответ полностью соответствует эталону по содержанию и структуре."
+      }
+    },
+    {
+      "id": "U3",
+      "lab": "shortener",
+      "question": "Какой порог покрытия ветвей проверяет скрипт URL shortener?",
+      "reference": "75% покрытия ветвей.",
+      "expected_fragments": [
+        "u-tests"
+      ],
+      "fragments": [
+        {
+          "id": "u-tests",
+          "lab": "shortener",
+          "title": "Покрытие и контракт",
+          "source": "https://github.com/Kuzina-Varya/test/blob/ef6257d/url-shortener/README.md#1-модульные-тесты-и-покрытие",
+          "text": "Модульные тесты URL shortener подменяют хранилище или соединение psycopg. Скрипт проверяет порог 75% покрытия ветвей. Pact проверяет HTTP 201, тип ответа и формат короткой ссылки.",
+          "score": 13.459080506364494
+        }
+      ],
+      "answer": "Скрипт URL shortener проверяет порог покрытия ветвей 75% [u-tests]. В материалах недостаточно информации о том, как именно осуществляется проверка этого порога.",
+      "errors": {},
+      "context_recall": 1.0,
+      "faithfulness": 0.5,
+      "judge": {
+        "score": 1,
+        "explanation": "Ответ содержит правильный порог покрытия ветвей, однако не описывает процесс проверки данного порога."
+      }
+    },
+    {
+      "id": "U4",
+      "lab": "shortener",
+      "question": "Как создать короткую ссылку через POST /api/links и как затем получить исходный URL через GET /s/{short_code}?",
+      "reference": "Отправить long_url в POST /api/links и получить HTTP 201 с short_url. При переходе по короткому адресу GET /s/{short_code} отвечает HTTP 307 с исходным URL в Location.",
+      "expected_fragments": [
+        "u-create",
+        "u-redirect"
+      ],
+      "fragments": [
+        {
+          "id": "u-create",
+          "lab": "shortener",
+          "title": "Создание короткой ссылки",
+          "source": "https://github.com/Kuzina-Varya/test/blob/ef6257d/url-shortener/backend/main.py#L35-L52",
+          "text": "FastAPI принимает POST /api/links с JSON-полем long_url. Он валидирует абсолютный HTTP(S) URL и при успехе возвращает 201 с полем short_url. Короткая ссылка содержит восьмисимвольный код. Для некорректного URL ответ 422.",
+          "score": 7.952270303086587
+        }
+      ],
+      "answer": "Для создания короткой ссылки через POST /api/links необходимо отправить запрос с JSON-полем long_url, содержащим корректный абсолютный HTTP(S) URL. При успешном выполнении FastAPI вернёт статус 201 и поле short_url, содержащее восьмисимвольный код.\n\nЧтобы получить исходный URL через GET /s/{short_code}, нужно использовать короткий код (short_code), полученный ранее от FastAPI, в качестве параметра запроса. \n\nВ материалах недостаточно информации о том, как именно выглядит структура короткого кода или какие дополнительные параметры могут потребоваться для получения исходного URL. [u-create]",
+      "errors": {},
+      "context_recall": 1.0,
+      "faithfulness": 0.6666666666666666,
+      "judge": {
+        "score": 1,
+        "explanation": "Ответ содержит основную информацию, но не упоминает необходимость использования короткого кода в URL при получении исходного URL."
+      }
+    }
+  ]
+}
