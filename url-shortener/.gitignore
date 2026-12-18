@@ -1,0 +1,5 @@
+.coverage
+artifacts/
+.pgdata/
+.pgdata.log
+test-results/

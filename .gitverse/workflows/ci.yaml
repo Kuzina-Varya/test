@@ -1,0 +1,27 @@
+name: URL shortener tests
+
+on: [push]
+
+jobs:
+  test-url-shortener:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: url-shortener
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: python -m pip install -r requirements-ci.txt
+      - name: Run unit tests and enforce branch coverage
+        run: |
+          python -m pytest backend/tests/test_api.py backend/tests/test_storage.py --cov --cov-report=term-missing --cov-report=json:artifacts/coverage.json --cov-report=html:artifacts/coverage-html
+          python scripts/check_branch_coverage.py
+      - name: Generate and compare the consumer contract
+        env:
+          PACT_OUTPUT_DIR: artifacts/pacts
+        run: |
+          python -m pytest frontend/tests/test_contract_consumer.py
+          diff -u pacts/streamlit-url-shortener-fastapi-url-shortener.json artifacts/pacts/streamlit-url-shortener-fastapi-url-shortener.json
