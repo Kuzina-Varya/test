@@ -71,7 +71,8 @@ if mode == 'Сохранённые прогоны':
         st.info('Сохранённые CLI-прогоны пока отсутствуют.')
     st.stop()
 
-top_k = st.select_slider('top_k', options=[1, 3], value=1)
+search = Search()
+top_k = st.slider('top_k', min_value=1, max_value=len(search.fragments), value=1)
 with st.form('evaluation'):
     if mode == 'Вопрос из набора':
         selected = st.selectbox('Вопрос', cases, format_func=lambda case: case['question'])
@@ -93,7 +94,7 @@ if submitted:
             evaluation = Evaluation()
             with st.spinner('Выполняется проверка…'):
                 bar = st.progress(0.0)
-                report = asyncio.run(run_batch(Search(), evaluation, chosen, top_k,
+                report = asyncio.run(run_batch(search, evaluation, chosen, top_k,
                                                lambda index, total: bar.progress(index / total)))
                 st.session_state['report'] = report
         except Exception as error:
